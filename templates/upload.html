@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Data - Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Eco<span>Volt</span></h2>
+        <ul>
+            <li><a href="{{ url_for('index') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('upload_file') }}" class="active">Upload CSV</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Data Upload</h1>
+            <div class="user-info">Admin User</div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                <p class="flash-error">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="upload-container">
+            <div class="upload-card">
+                <h2>Upload New Dataset</h2>
+                <p>Select a CSV file to add to your database.</p>
+                <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data">
+                    <div class="file-drop-area">
+                        <span class="file-msg">Select file from computer</span>
+                        <input class="file-input" type="file" name="file" accept=".csv" required style="margin-top:20px;">
+                    </div>
+                    <button type="submit" class="upload-btn">Upload File</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

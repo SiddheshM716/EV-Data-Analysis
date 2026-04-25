@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Data Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Eco<span>Volt</span></h2>
+        <ul>
+            <li><a href="{{ url_for('index') }}" class="active">Dashboard</a></li>
+            <li><a href="{{ url_for('upload_file') }}">Upload CSV</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Electric Vehicle Data Analysis</h1>
+            <div class="user-info">Admin User</div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                <p class="flash-success">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Files Uploaded</h3>
+                <p class="card-number">{{ total_uploads }}</p>
+            </div>
+            <div class="card">
+                <h3>Recent Upload</h3>
+                {% if uploads %}
+                    <p class="card-text">{{ uploads[0]['filename'] }}</p>
+                    <p class="card-subtext">Uploaded: {{ uploads[0]['upload_date'].split(' ')[0] if uploads[0]['upload_date'] else 'N/A' }}</p>
+                {% else %}
+                    <p class="card-text">No uploads yet</p>
+                    <p class="card-subtext">Upload a file to see details</p>
+                {% endif %}
+            </div>
+            <div class="card filter-card">
+                <h3>Data Controls</h3>
+                <div class="filter-ui">
+                    <label for="date-range">Timeframe:</label>
+                    <select id="date-range">
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                        <option>Year to Date</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <h2>Tableau Embedded View</h2>
+            </div>
+            <!-- Tableau Embed Code -->
+            <!-- Tableau Embed Code -->
+            <div id="tableau-wrapper" style="position: relative; width: 100%; overflow: hidden;">
+                <div class='tableauPlaceholder' id='viz1777144161820' style='position: absolute; top: 0; left: 0; width: 1600px; height: 900px; transform-origin: top left;'>
+                    <noscript>
+                        <a href='#'>
+                            <img alt='ELECTRIC VEHICLE DATA ANALYSIS ' src='https://public.tableau.com/static/images/49/49RD4NF42/1_rss.png' style='border: none' />
+                        </a>
+                    </noscript>
+                    <object class='tableauViz' style='display:none;'>
+                        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> 
+                        <param name='embed_code_version' value='3' /> 
+                        <param name='path' value='shared/49RD4NF42' /> 
+                        <param name='toolbar' value='yes' />
+                        <param name='static_image' value='https://public.tableau.com/static/images/49/49RD4NF42/1.png' /> 
+                        <param name='animate_transition' value='yes' />
+                        <param name='display_static_image' value='yes' />
+                        <param name='display_spinner' value='yes' />
+                        <param name='display_overlay' value='yes' />
+                        <param name='display_count' value='yes' />
+                        <param name='language' value='en-US' />
+                        <param name='filter' value='publish=yes' />
+                    </object>
+                </div>
+            </div>
+            <script type='text/javascript'>
+                var divElement = document.getElementById('viz1777144161820');
+                var vizElement = divElement.getElementsByTagName('object')[0];
+                var wrapperElement = document.getElementById('tableau-wrapper');
+                
+                // Set Tableau's internal tracker dimensions
+                vizElement.style.width = '1600px';
+                vizElement.style.height = '900px';
+                
+                var scriptElement = document.createElement('script');
+                scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                vizElement.parentNode.insertBefore(scriptElement, vizElement);
+
+                function resizeTableau() {
+                    // Container space available
+                    // Use wrapperElement.clientWidth instead of wrapperElement.parentElement.clientWidth 
+                    // to correctly account for the parent container's padding.
+                    var availableWidth = wrapperElement.clientWidth;
+                    var scale = availableWidth / 1600;
+                    
+                    if (scale < 1) {
+                        divElement.style.transform = 'scale(' + scale + ')';
+                        wrapperElement.style.height = (900 * scale) + 'px';
+                    } else {
+                        divElement.style.transform = 'none';
+                        wrapperElement.style.height = '900px';
+                    }
+                }
+                
+                window.addEventListener('resize', resizeTableau);
+                
+                // Execute sizing repeatedly in short intervals during load sequence to override Tableau's DOM manipulation
+                resizeTableau();
+                setTimeout(resizeTableau, 100);
+                setTimeout(resizeTableau, 500);
+            </script>
+        </div>
+    </div>
+</body>
+</html>
