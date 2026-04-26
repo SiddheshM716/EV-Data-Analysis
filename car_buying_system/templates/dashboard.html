@@ -1,0 +1,85 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<style>
+    /* Override layout constraints just for this page so Tableau has maximum breathing room */
+    .container {
+        max-width: 100% !important;
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
+    }
+</style>
+
+<div class="page-header" style="max-width: 1600px; margin: 0 auto 2.5rem auto;">
+    <div>
+        <h1>Sales Dashboard</h1>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">Visualizing aggregated sales_data.csv natively via Tableau.</p>
+    </div>
+    <a href="{{ url_for('cars') }}" class="btn btn-primary" style="width: auto;">Back to Showroom</a>
+</div>
+
+<!-- Tableau Embed -->
+<div class="tableau-container" id="tableau-wrapper-node" style="width: 100%; max-width: 1600px; margin: 0 auto; border-radius: 16px; background: var(--bg-card); display: block; box-shadow: var(--shadow-lg); overflow: hidden;">
+    
+    <div class='tableauPlaceholder' id='viz1777198303625' style='position: relative; width: 1600px; height: 927px;'>
+        <noscript>
+            <a href='#'><img alt='ELECTRIC VEHICLE DATA ANALYSIS ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Pr&#47;ProjectDashboard_17771981384120&#47;Dashboard1&#47;1_rss.png' style='border: none' /></a>
+        </noscript>
+        <object class='tableauViz' style='display:none;'>
+            <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> 
+            <param name='embed_code_version' value='3' /> 
+            <param name='site_root' value='' />
+            <param name='name' value='ProjectDashboard_17771981384120&#47;Dashboard1' />
+            <param name='tabs' value='no' />
+            <param name='toolbar' value='yes' />
+            <param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Pr&#47;ProjectDashboard_17771981384120&#47;Dashboard1&#47;1.png' /> 
+            <param name='animate_transition' value='yes' />
+            <param name='display_static_image' value='yes' />
+            <param name='display_spinner' value='yes' />
+            <param name='display_overlay' value='yes' />
+            <param name='display_count' value='yes' />
+            <param name='language' value='en-US' />
+            <param name='filter' value='publish=yes' />
+        </object>
+    </div>                
+    
+    <script type='text/javascript'>                    
+        var divElement = document.getElementById('viz1777198303625');                    
+        var vizElement = divElement.getElementsByTagName('object')[0];                    
+        
+        // Force the object to be the exact original pixel map to prevent internal Tableau scrollbars
+        vizElement.style.width='1600px';
+        vizElement.style.height='927px';
+                             
+        var scriptElement = document.createElement('script');                    
+        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    
+        vizElement.parentNode.insertBefore(scriptElement, vizElement);                
+
+        // --- CUSTOM SCALING LOGIC TO PREVENT SCROLLBARS OR CLIPPING ---
+        function scaleDashboard() {
+            var wrapperNode = document.getElementById('tableau-wrapper-node');
+            var tableauNode = document.getElementById('viz1777198303625');
+            
+            var targetWidth = 1600; // Native Width
+            var targetHeight = 927; // Native Height
+            var availableWidth = wrapperNode.offsetWidth;
+
+            if (availableWidth < targetWidth) {
+                var scaleRatio = availableWidth / targetWidth;
+                tableauNode.style.transform = 'scale(' + scaleRatio + ')';
+                tableauNode.style.transformOrigin = 'top left';
+                // Adjust the height of the wrapper so it doesn't leave negative whitespace
+                wrapperNode.style.height = (targetHeight * scaleRatio) + 'px';
+            } else {
+                tableauNode.style.transform = 'none';
+                wrapperNode.style.height = targetHeight + 'px';
+            }
+        }
+
+        // Run scaling on load and whenever window resizes
+        window.addEventListener('resize', scaleDashboard);
+        // Allow time for DOM parsing
+        setTimeout(scaleDashboard, 50);
+    </script>
+</div>
+{% endblock %}

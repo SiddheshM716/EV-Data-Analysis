@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Available Inventory</h1>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <h3>Total Sales Volume</h3>
+        <div class="value">{{ stats.total_purchases if stats.total_purchases else 0 }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Revenue</h3>
+        <div class="value">${{ "{:,.2f}".format(stats.total_revenue|float) if stats.total_revenue else "0.00" }}</div>
+    </div>
+</div>
+
+<div class="car-grid">
+    {% for car in cars %}
+    <div class="car-card">
+        {% if car.image_url %}
+        <img src="{{ url_for('static', filename=car.image_url) }}" alt="{{ car.name }}" class="car-image">
+        {% endif %}
+        <div class="car-card-body">
+            <div class="car-card-header">
+                <h3 class="car-card-title">{{ car.name }}</h3>
+                <div class="car-card-price">${{ "{:,.0f}".format(car.price) }}</div>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 0;">
+                {{ car.range_miles }}mi Range • {{ car.acceleration_0_60 }}s 0-60mph
+            </p>
+            <div class="car-card-footer">
+                <a href="{{ url_for('car_detail', car_id=car.id) }}" class="btn">Configure</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p>No inventory available currently.</p>
+    {% endfor %}
+</div>
+{% endblock %}

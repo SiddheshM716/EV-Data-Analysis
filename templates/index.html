@@ -34,29 +34,16 @@
 
         <div class="cards">
             <div class="card">
-                <h3>Total Files Uploaded</h3>
-                <p class="card-number">{{ total_uploads }}</p>
+                <h3>Total EV Profiles Parsed</h3>
+                <p class="card-number">{{ total }}</p>
             </div>
             <div class="card">
-                <h3>Recent Upload</h3>
-                {% if uploads %}
-                    <p class="card-text">{{ uploads[0]['filename'] }}</p>
-                    <p class="card-subtext">Uploaded: {{ uploads[0]['upload_date'].split(' ')[0] if uploads[0]['upload_date'] else 'N/A' }}</p>
-                {% else %}
-                    <p class="card-text">No uploads yet</p>
-                    <p class="card-subtext">Upload a file to see details</p>
-                {% endif %}
+                <h3>Average Electric Range</h3>
+                <p class="card-number">{{ avg_range }} <span style="font-size:18px;">Miles</span></p>
             </div>
-            <div class="card filter-card">
-                <h3>Data Controls</h3>
-                <div class="filter-ui">
-                    <label for="date-range">Timeframe:</label>
-                    <select id="date-range">
-                        <option>Last 7 Days</option>
-                        <option>Last 30 Days</option>
-                        <option>Year to Date</option>
-                    </select>
-                </div>
+            <div class="card">
+                <h3>Top EV Automaker</h3>
+                <p class="card-number" style="font-size: 24px;">{{ top_make }}</p>
             </div>
         </div>
 

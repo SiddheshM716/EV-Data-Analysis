@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Order History</h1>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">View your past configurations and vehicle purchases.</p>
+    </div>
+    <a href="{{ url_for('cars') }}" class="btn btn-primary" style="width: auto;">Configure Another Vehicle</a>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2.5rem;">
+    {% for p in purchases %}
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; box-shadow: var(--shadow-md);">
+        <!-- Car Image -->
+        <img src="{{ url_for('static', filename=p.image_url) }}" alt="{{ p.name }}" style="width: 250px; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color);">
+        
+        <!-- Details Section -->
+        <div style="flex-grow: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0; font-size: 1.5rem;">{{ p.name }}</h2>
+                <span style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500;">Ordered: {{ p.date }}</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                <div style="font-size: 1.05rem;"><span style="color: var(--text-muted); display: block; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.25rem;">Paint Setup</span> {{ p.color }}</div>
+                <div style="font-size: 1.05rem;"><span style="color: var(--text-muted); display: block; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.25rem;">Powertrain</span> {{ p.battery_capacity }}</div>
+                <div style="font-size: 1.05rem;"><span style="color: var(--text-muted); display: block; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.25rem;">Autonomy Package</span> {{ 'Full Self-Driving Included' if p.autopilot else 'Standard Autopilot' }}</div>
+                <div style="font-size: 1.05rem;"><span style="color: var(--text-muted); display: block; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.25rem;">Final Total</span> <span style="font-weight: 700; color: var(--primary-color); font-size: 1.25rem;">${{ "{:,.0f}".format(p.total_price) }}</span></div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem; background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+        <h3 style="color: var(--text-muted); margin-bottom: 1.5rem;">You don't have any vehicle orders yet.</h3>
+        <a href="{{ url_for('cars') }}" class="btn btn-primary" style="display: inline-flex; width: auto; font-size: 1.1rem; padding: 1rem 2rem;">Head to the Showroom</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

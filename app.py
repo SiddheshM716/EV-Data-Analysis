@@ -24,20 +24,31 @@ def init_db():
     conn.commit()
     conn.close()
 
+import csv
+
 @app.route('/')
 def index():
-    # Fetch recent uploads to display in summary
+    # Fetch computed stats from raw EV data inside the DB instead of mocked uploads
     conn = get_db_connection()
-    # Handle case where table might not exist yet
     try:
-        uploads = conn.execute('SELECT * FROM file_uploads ORDER BY upload_date DESC LIMIT 5').fetchall()
-        total_uploads = conn.execute('SELECT COUNT(*) FROM file_uploads').fetchone()[0]
+        # Get count of parsed records
+        total_vehicles = conn.execute('SELECT COUNT(*) FROM ev_data').fetchone()[0]
+        
+        # Calculate average Electric Range
+        avg_range_val = conn.execute('SELECT AVG(electric_range) FROM ev_data').fetchone()[0]
+        avg_range = round(float(avg_range_val), 1) if avg_range_val else 0
+        
+        # Get Top Auto Maker
+        top_make_row = conn.execute('SELECT make, COUNT(*) as count FROM ev_data GROUP BY make ORDER BY count DESC LIMIT 1').fetchone()
+        top_make = top_make_row['make'] if top_make_row else "None"
+        
     except sqlite3.OperationalError:
-        uploads = []
-        total_uploads = 0
+        total_vehicles = 0
+        avg_range = 0
+        top_make = "None"
     conn.close()
     
-    return render_template('index.html', uploads=uploads, total_uploads=total_uploads)
+    return render_template('index.html', total=total_vehicles, avg_range=avg_range, top_make=top_make)
 
 @app.route('/upload', methods=['GET', 'POST'])
 def upload_file():
@@ -56,18 +67,35 @@ def upload_file():
             filepath = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
             file.save(filepath)
             
-            # Save metadata to database
             try:
                 conn = get_db_connection()
-                conn.execute('INSERT INTO file_uploads (filename, filepath) VALUES (?, ?)',
-                             (file.filename, filepath))
+                # Log upload metadata
+                conn.execute('INSERT INTO file_uploads (filename, filepath) VALUES (?, ?)', (file.filename, filepath))
+                
+                # ACTUAL PARSING: Ingest the CSV directly into the structured Data Warehouse
+                with open(filepath, mode='r', encoding='utf-8') as f:
+                    reader = csv.DictReader(f)
+                    for row in reader:
+                        conn.execute('''
+                            INSERT INTO ev_data 
+                            (vehicle_id, make, model, year, ev_type, electric_range, state)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
+                        ''', (
+                            row.get('Vehicle ID', 'Unknown'),
+                            row.get('Make', 'Unknown'),
+                            row.get('Model', 'Unknown'),
+                            row.get('Year', 0),
+                            row.get('EV Type', 'Unknown'),
+                            row.get('Electric Range (Miles)', 0),
+                            row.get('State', 'NA')
+                        ))
                 conn.commit()
                 conn.close()
-            except sqlite3.OperationalError:
-                flash('Database Error: Tables not created.')
+            except Exception as e:
+                flash(f'Database Error: {str(e)}')
                 return redirect(request.url)
             
-            flash('File successfully uploaded')
+            flash('Data Pipeline Success: CSV perfectly scanned & appended to Database!')
             return redirect(url_for('index'))
         else:
             flash('Only CSV files are allowed')

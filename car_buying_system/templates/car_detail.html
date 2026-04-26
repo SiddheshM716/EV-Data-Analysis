@@ -1,0 +1,126 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="detail-layout">
+    <!-- Left Column: Specs & Media -->
+    <div>
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">{{ car.name }}</h1>
+        <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 600px; line-height: 1.6;">{{ car.description }}</p>
+        
+        <img src="{{ url_for('static', filename=car.image_url) }}" alt="{{ car.name }}" class="detail-view-image">
+
+        <h3 style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase;">Performance Specifications</h3>
+        <div class="spec-grid">
+            <div class="spec-item">
+                <div class="spec-label">Est. Range</div>
+                <div class="spec-val">{{ car.range_miles }} <span>mi</span></div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">Top Speed</div>
+                <div class="spec-val">{{ car.top_speed_mph }} <span>mph</span></div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-label">0-60 mph</div>
+                <div class="spec-val">{{ car.acceleration_0_60 }} <span>sec</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Configurator -->
+    <div>
+        <div class="config-panel">
+            <h2>Design Yours</h2>
+            
+            <form action="{{ url_for('buy', car_id=car.id) }}" method="POST" id="configForm">
+                
+                <div class="form-group">
+                    <label>Exterior Paint</label>
+                    <select name="color" class="config-select">
+                        <option value="Stealth Black">Stealth Black (Included)</option>
+                        <option value="Alpine White">Alpine White</option>
+                        <option value="Crimson Red">Crimson Red</option>
+                        <option value="Lunar Silver">Lunar Silver</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 2rem;">
+                    <label>Powertrain selection</label>
+                    <select name="battery" id="batterySelect" class="config-select">
+                        <option value="Standard Range" data-price="0">Standard Range (Included)</option>
+                        <option value="Long Range (+ $8,500)" data-price="8500">Long Range / Dual Motor</option>
+                        <option value="Performance (+ $15,000)" data-price="15000">Performance / Tri Motor</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 2rem;">
+                    <label>Autonomy</label>
+                    <label class="addon-card">
+                        <div>
+                            <div style="font-weight: 500; font-size: 1.05rem;">Full Self-Driving Capability</div>
+                            <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Navigate on Autopilot, Auto Lane Change</div>
+                        </div>
+                        <input type="checkbox" name="autopilot" id="autopilotCheck">
+                    </label>
+                </div>
+
+                <div class="summary-block">
+                    <div class="summary-row">
+                        <span>Vehicle Base Price</span>
+                        <span>${{ "{:,.0f}".format(car.price) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Selected Upgrades</span>
+                        <span id="optionsPriceDisplay">$0</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Est. Delivery & Doc Fee</span>
+                        <span>$1,200</span>
+                    </div>
+                    
+                    <div class="summary-total">
+                        <span>Purchase Price</span>
+                        <span id="totalPriceDisplay">${{ "{:,.0f}".format(car.price + 1200) }}</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Order Now</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const basePrice = {{ car.price }};
+    const deliveryFee = 1200;
+    
+    const batterySelect = document.getElementById('batterySelect');
+    const autopilotCheck = document.getElementById('autopilotCheck');
+    const optionsPriceDisplay = document.getElementById('optionsPriceDisplay');
+    const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+
+    function calculatePrice() {
+        let optionsPrice = 0;
+        
+        const selectedBatteryOption = batterySelect.options[batterySelect.selectedIndex];
+        optionsPrice += parseFloat(selectedBatteryOption.getAttribute('data-price'));
+
+        if (autopilotCheck.checked) {
+            optionsPrice += 12000;
+        }
+
+        const totalPrice = basePrice + optionsPrice + deliveryFee;
+
+        const formatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 0
+        });
+
+        optionsPriceDisplay.innerText = formatter.format(optionsPrice);
+        totalPriceDisplay.innerText = formatter.format(totalPrice);
+    }
+
+    batterySelect.addEventListener('change', calculatePrice);
+    autopilotCheck.addEventListener('change', calculatePrice);
+</script>
+{% endblock %}
